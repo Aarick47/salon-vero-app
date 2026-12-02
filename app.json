@@ -55,7 +55,10 @@
         {
           "color": "#A87A2E"
         }
-      ]
+      ],
+      "expo-font",
+      "expo-image",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

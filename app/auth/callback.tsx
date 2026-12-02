@@ -18,22 +18,29 @@ export default function AuthCallback() {
     let mounted = true;
 
     async function completeSignIn() {
-      const url = callbackUrl ?? (await Linking.getInitialURL());
-      if (!url) return;
-
-      const result = await createSessionFromAuthCallback(url);
-      if (!mounted) return;
-
-      if (result.ok) {
-        // A password-recovery link establishes a session too, but the user must
-        // set a new password before entering the app — route them there instead.
-        if (/[?&#]type=recovery(?:&|$|#)/.test(url)) {
-          router.replace('/auth/reset-password');
-        } else {
-          router.replace('/(tabs)');
+      try {
+        const url = callbackUrl ?? (await Linking.getInitialURL());
+        if (!url) {
+          if (mounted) setError('No authentication callback was received. Please try signing in again.');
+          return;
         }
-      } else {
-        setError(result.message);
+
+        const result = await createSessionFromAuthCallback(url);
+        if (!mounted) return;
+
+        if (result.ok) {
+          // A password-recovery link establishes a session too, but the user must
+          // set a new password before entering the app — route them there instead.
+          if (/[?&#]type=recovery(?:&|$|#)/.test(url)) {
+            router.replace('/auth/reset-password');
+          } else {
+            router.replace('/(tabs)');
+          }
+        } else {
+          setError(result.message);
+        }
+      } catch (err) {
+        if (mounted) setError(err instanceof Error ? err.message : 'Could not complete sign-in.');
       }
     }
 

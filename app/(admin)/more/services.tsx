@@ -160,7 +160,7 @@ export default function Services() {
           <ThemedTextInput label="Name" value={name} onChangeText={setName} />
           <ThemedTextInput label="Description" value={description} onChangeText={setDescription} />
           <ThemedTextInput
-            label="Price (LKR)"
+            label="Price (FCFA)"
             value={price}
             onChangeText={setPrice}
             keyboardType="numeric"

@@ -1,8 +1,13 @@
+const currencyFormatter = new Intl.NumberFormat('fr-CM', {
+  style: 'currency',
+  currency: 'XAF',
+  currencyDisplay: 'symbol',
+  maximumFractionDigits: 0,
+});
+
 export function money(n: number): string {
-  // Guard against a null/NaN/Infinity price slipping through, which would
-  // otherwise render as "LKR NaN" to the user.
   const safe = Number.isFinite(n) ? n : 0;
-  return 'LKR ' + safe.toLocaleString('en-LK');
+  return currencyFormatter.format(safe);
 }
 
 // minutes-from-midnight → "10:00 AM" / "12:00 AM" (1440 = midnight)

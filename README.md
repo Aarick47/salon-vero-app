@@ -1,6 +1,6 @@
 # Saloon Vero — Salon Booking App 💇‍♂️✨📱
 
-A premium **React Native + Expo SDK 54 + TypeScript** mobile application for **Saloon Vero**, serving **customers, stylists, and admins** from a single codebase with role-based experiences. Connected to a shared **Supabase** backend, the app brings real-time booking, stylist reviews & ratings, role dashboards, Google authentication, and gorgeous styling details to everyone's fingertips.
+A premium **React Native + Expo SDK 55 + TypeScript** mobile application for **Saloon Vero**, serving **customers, stylists, and admins** from a single codebase with role-based experiences. Connected to a shared **Supabase** backend, the app brings real-time booking, stylist reviews & ratings, role dashboards, Google authentication, and gorgeous styling details to everyone's fingertips.
 
 ---
 
@@ -228,11 +228,14 @@ You can choose to open the app using:
     ```
 
 ### 5. 🌐 Google OAuth Redirect Setup
-In the Supabase dashboard under **Authentication → URL Configuration**, add these Redirect URLs:
-*   `saloonveroapp://auth/callback` — development/production builds.
-*   `https://<your-web-domain>/auth/callback` — web.
+1. In **Google Cloud Console**, create a Web OAuth client and add `https://<project-ref>.supabase.co/auth/v1/callback` as an Authorized redirect URI. Use the callback URL shown by Supabase if the project uses a custom auth domain.
+2. In **Supabase → Authentication → Providers → Google**, enable Google and enter that Web client ID and secret. Keep the secret in Supabase; it must not be added to the app.
+3. In **Supabase → Authentication → URL Configuration**, set the Site URL to the real website origin (if one is deployed) and add these Redirect URLs:
+   *   `saloonveroapp://auth/callback` — development and production native builds.
+   *   `exp://**/--/auth/callback` — Expo Go development only; remove this if Expo Go is not used.
+   *   `https://<your-web-domain>/auth/callback` — web, if web sign-in is enabled.
 
-> ⚠️ **Note:** Supabase rejects redirect URLs whose host is a LAN IP (e.g. `exp://192.168.x.x:8081/...`) even when allow-listed, and silently falls back to the Site URL. The app works around this in Expo Go by rewriting the redirect host to `localhost` (see `lib/auth/google.ts`), which Supabase always allows.
+The native callback scheme is configured in `app.json`; rebuild native development/production apps if that scheme changes. The app uses Expo's generated Expo Go URL without rewriting its host, so the exact redirect pattern must be allow-listed. A redirect that is not allow-listed falls back to the Site URL and will not return to the app. New Google users get a customer profile with their Google name and email if an auth trigger has not already created one; the insert is idempotent and does not replace an existing role. If no auth trigger creates profiles, ensure the existing `profiles` RLS policy permits an authenticated user to insert only their own row with `role = 'user'` and no `stylist_id`; do not allow clients to insert privileged roles.
 
 ### 6. 💬 Chat Backend (Realtime + Storage)
 The chat feature relies on two extra Supabase configuration steps (also documented in `supabase/migrations/0009_chat.sql`):
